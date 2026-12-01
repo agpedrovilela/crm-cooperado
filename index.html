@@ -13,15 +13,15 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>
 /* Quando sai uma versão nova, apaga as cópias antigas do app guardadas no aparelho (não apaga fotos nem dados). */
-(function(){var B='20261127215701';try{var v=localStorage.getItem('crm-build'),forca=/[?&]limpar/.test(location.search);
+(function(){var B='20261201195947';try{var v=localStorage.getItem('crm-build'),forca=/[?&]limpar/.test(location.search);
 if(v===B&&!forca)return;localStorage.setItem('crm-build',B);if(v===null&&!forca)return;window.__RESET=true;
 var p=[];if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('crm-v')===0||k==='crm-auth'}).map(function(k){return caches.delete(k)}))}));
 if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
 Promise.all(p).then(function(){location.replace(location.pathname+location.hash)},function(){location.replace(location.pathname+location.hash)});}catch(e){}})();
 </script>
-<script src="config.js?v=20261127215701"></script>
+<script src="config.js?v=20261201195947"></script>
 <script src="vendor/supabase.js"></script>
-<script src="shim.js?v=20261127215701"></script>
+<script src="shim.js?v=20261201195947"></script>
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -276,6 +276,19 @@ tr.cur td{background:color-mix(in srgb,var(--leaf) 10%,transparent)}
 .item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.7fr) minmax(0,1fr) auto;gap:6px;align-items:center}
 .item .calc{grid-column:1/-1;font-size:.82rem;color:var(--muted);margin-top:-2px}
 .item .calc.err{color:var(--warn)}
+.item .pc-btn{grid-column:1/-1;justify-self:start;max-width:100%;text-align:left;white-space:normal;color:var(--leaf);border:1px dashed color-mix(in srgb,var(--leaf) 55%,transparent)}
+.item .pc-btn.tem{border-style:solid;background:color-mix(in srgb,var(--leaf) 10%,var(--surface));color:var(--ink);font-weight:700}
+.item .parc{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--sunk);border-left:3px solid var(--leaf);animation:entra .18s ease-out}
+.pc-h{display:flex;flex-direction:column;gap:6px}.pc-q{margin:0}
+.pc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.pc-row .pc-n{font-weight:800;color:var(--leaf);min-width:2.1em;text-align:center}
+.pc-row .pc-pct{display:inline-flex;align-items:center;gap:3px;font-weight:700}.pc-row .pc-pct input{width:58px;text-align:right}
+.pc-row .pc-pct[hidden]{display:none}
+.pc-row input[type=date]{grid-column:2/3}.pc-row .pc-c{grid-column:3/-1;font-size:.8rem;color:var(--muted);text-align:right}
+@media (max-width:520px){.pc-row input[type=date]{grid-column:2/-1}.pc-row .pc-c{grid-column:2/-1;text-align:left}}
+.pc-sum{font-size:.82rem;font-weight:700;color:var(--ok)}.pc-sum.err{color:var(--warn)}
+.rec .pc-li{display:flex;flex-direction:column;gap:2px;margin:4px 0 2px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--leaf) 40%,transparent);font-size:.84rem;color:var(--muted)}
+.rec .pc-li b{color:var(--ink)}.rec .pc-li i{font-style:normal;font-weight:700;color:var(--leaf)}
 @media (max-width:520px){.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.item input:first-child{grid-column:1/-1}}
 .rtotal{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));font-weight:700}
 .check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;color:var(--ink)!important}
@@ -1655,7 +1668,7 @@ function recCard(p,r){
   const st=r.status||'Recomendada',cls=st==='Aplicada'?'ok':st==='Cancelada'?'':'leaf';
   return `<div class="rec ${st==='Aplicada'?'aplicada':''}"><div class="hd"><div class="ttl">${esc(r.titulo||r.tipo)}</div><div class="chips" style="margin:0"><span class="chip ${cls}">${esc(st)}</span>${stcChip(r)}</div></div>
    <div class="meta">Cultura: <b style="color:var(--ink)">${esc(l?lavNome(l):'geral')}</b>${cr.ctx.area?' · '+nfmt(cr.ctx.area)+' ha':''}${r.alvo?' · Alvo: '+esc(r.alvo):''}</div>
-   ${(()=>{const cel=cr.itens.map(doseCel),comTq=!!cr.ctx.cap&&cel.some(c=>c.tq);return `${comTq?`<div class="tq-sub">Para tanque de ${nfmt(cr.ctx.cap)} litros utilizar:</div>`:''}<ol>${cr.itens.map((i,n)=>`<li>${esc(i.produto)}: <span class="dose">${esc(comTq&&cel[n].tq?cel[n].tq:cel[n].ha)}</span>${comTq&&cel[n].tq?` <span class="muted">· ${esc(cel[n].ha)}</span>`:''}${i.erro?`<div class="q">${esc(i.erro)}</div>`:''}</li>`).join('')||'<li class="muted">Sem produtos</li>'}</ol>`})()}
+   ${(()=>{const cel=cr.itens.map(doseCel),comTq=!!cr.ctx.cap&&cel.some(c=>c.tq);return `${comTq?`<div class="tq-sub">Para tanque de ${nfmt(cr.ctx.cap)} litros utilizar:</div>`:''}<ol>${cr.itens.map((i,n)=>`<li>${esc(i.produto)}: <span class="dose">${esc(comTq&&cel[n].tq?cel[n].tq:cel[n].ha)}</span>${comTq&&cel[n].tq?` <span class="muted">· ${esc(cel[n].ha)}</span>`:''}${i.erro?`<div class="q">${esc(i.erro)}</div>`:''}${parcLinhas(i).length?`<div class="pc-li">${parcLinhas(i).map(x=>`<span><b>${esc(x.n)}</b> ${esc(x.momento)}${x.data?' ('+fmtCurto(x.data)+')':''}: ${esc(x.dose)}${x.pct<100?' <i>'+nfmt(x.pct)+'%</i>':''}${x.qtd!=='-'?' · '+esc(x.qtd):''}</span>`).join('')}</div>`:''}</li>`).join('')||'<li class="muted">Sem produtos</li>'}</ol>`})()}
    <div class="meta">${esc([r.tipo,r.volume_calda?'Calda '+nfmt(r.volume_calda)+' L/ha':null,cr.ctx.cap?'Pulverizador '+nfmt(cr.ctx.cap)+' L':null,r.data_prevista?'Aplicar '+fmtBR(r.data_prevista):null,r.data_aplicacao?'Aplicada '+fmtBR(r.data_aplicacao):null].filter(Boolean).join(' · '))}</div>
    ${r.obs?`<div class="meta">${esc(r.obs)}</div>`:''}
    ${cr.itens.length?`<div class="tq-box"><div class="fl">Quantidades totais${cr.ctx.area?' · '+nfmt(cr.ctx.area)+' ha':''}</div><ul>${cr.itens.map(i=>`<li><b>${esc(i.produto)}</b>: ${esc(totalTxt(i))}</li>`).join('')}</ul></div>`:''}
@@ -1894,7 +1907,7 @@ function recEditorHTML(p,r,pre){
    <label for="${pre}tit">Título<input type="text" id="${pre}tit" value="${esc(r.titulo||'')}" placeholder="Automático, ex.: Pulverização 2"></label>
    <label class="full" for="${pre}obs">Observações<textarea id="${pre}obs" rows="2" placeholder="Ex.: aplicar com tempo seco, intervalo de 15 dias para a próxima">${esc(r.obs||'')}</textarea></label>
    </div></details>
-   <div class="rtotal" data-rtotal></div>`;
+   <div class="rtotal" data-rtotal></div><datalist data-dlmom></datalist>`;
 }
 function ultimaCap(){const r=S.recs.filter(x=>+x.capacidade>0).sort((a,b)=>(b.criadoEm||'').localeCompare(a.criadoEm||''))[0];return r?+r.capacidade:''}
 function qprodHTML(l){
@@ -1903,18 +1916,62 @@ function qprodHTML(l){
   return list.length?list.map(x=>`<button type="button" class="cb sm" data-act="qprod" data-v="${esc(x.nome)}" aria-pressed="false">${ic('plus',13)}${esc(x.nome)}</button>`).join(''):'';
 }
 function unOpts(sel){const g=UN_GRUPOS.map(([n,us])=>`<optgroup label="${esc(n)}">${us.map(u=>`<option value="${esc(u)}" ${sel===u?'selected':''}>${esc(u)}</option>`).join('')}</optgroup>`).join('');return g+(UN_ANTIGAS.includes(sel)?`<optgroup label="Por 100 L de calda (antiga)"><option value="${esc(sel)}" selected>${esc(sel)}</option></optgroup>`:'')}
-function itemRow(i){i=i||{};return `<div class="item"><input type="text" placeholder="Produto" value="${esc(i.produto||'')}" data-ip list="dl-prod" aria-label="Produto"><input type="text" inputmode="decimal" placeholder="Dose" value="${esc(i.dose||'')}" data-dose aria-label="Dose"><select data-iu data-prev="${esc(i.unidade||'L/ha')}" aria-label="Unidade">${unOpts(i.unidade||'L/ha')}</select><button class="btn sm ghost" type="button" data-act="item-del" aria-label="Remover produto">✕</button><div class="calc" data-calc></div></div>`}
+function itemRow(i){i=i||{};return `<div class="item"><input type="text" placeholder="Produto" value="${esc(i.produto||'')}" data-ip list="dl-prod" aria-label="Produto"><input type="text" inputmode="decimal" placeholder="Dose" value="${esc(i.dose||'')}" data-dose aria-label="Dose"><select data-iu data-prev="${esc(i.unidade||'L/ha')}" aria-label="Unidade">${unOpts(i.unidade||'L/ha')}</select><button class="btn sm ghost" type="button" data-act="item-del" aria-label="Remover produto">✕</button><div class="calc" data-calc></div>${parcHTML(i.parcelas)}</div>`}
+/* ===== momento de aplicação e parcelamento (recomendações de adubação) ===== */
+const ADUB=t=>/^Adubação/.test(t||'');
+const MOM_GERAIS=['Pré-plantio','No plantio','Cobertura','Início das chuvas','Meio das chuvas','Final das chuvas','Após a colheita'];
+const ordinal=n=>n+'ª';
+function pcRow(x,n){x=x||{};return `<div class="pc-row"><span class="pc-n">${ordinal(n+1)}</span><input type="text" data-pm value="${esc(x.momento||'')}" placeholder="Momento (ex.: no plantio, V4)" aria-label="Momento da ${ordinal(n+1)} parcela"><span class="pc-pct"><input type="text" inputmode="decimal" data-pp value="${esc(x.pct!=null?numBR(x.pct):'100')}" aria-label="Percentual da dose">%</span><button class="btn sm ghost" type="button" data-act="pc-del" aria-label="Remover parcela">✕</button><input type="date" data-pd value="${esc(x.data||'')}" aria-label="Data prevista da ${ordinal(n+1)} parcela"><span class="pc-c" data-pc></span></div>`}
+function parcHTML(ps){ps=Array.isArray(ps)?ps:[];return `<button class="btn sm ghost pc-btn" type="button" data-act="parc" aria-expanded="false">${ic('agenda',14)}<span data-plbl>Momento de aplicação / parcelamento</span></button>
+ <div class="parc" data-parc hidden><div class="pc-h"><span class="fl">Em quantas vezes aplicar</span><div class="chips pc-q">${[[1,'Dose única'],[2,'2 parcelas'],[3,'3 parcelas'],[4,'4 parcelas']].map(([n,t])=>`<button type="button" class="cb sm" data-act="pc-n" data-n="${n}" aria-pressed="${(ps.length||1)===n}">${t}</button>`).join('')}</div></div>
+ <div data-pcs>${ps.map(pcRow).join('')}</div><div class="pc-sum" data-psum></div></div>`}
+function lerParcelas(it){const rows=[...it.querySelectorAll('.pc-row')];
+  const ps=rows.map(r=>({momento:r.querySelector('[data-pm]').value.trim(),pct:num(r.querySelector('[data-pp]').value),data:r.querySelector('[data-pd]').value||null}));
+  if(!ps.length||(ps.length===1&&!ps[0].momento&&!ps[0].data))return null;
+  if(ps.length===1)ps[0].pct=100;return ps.map(x=>clean(x))}
+/* divide 100% em n partes inteiras (a última fica com o resto): 3 → 33, 33, 34 */
+const dividir=n=>{const b=Math.floor(100/n);return Array.from({length:n},(_,k)=>k===n-1?100-b*(n-1):b)};
+function pcSet(it,n){const box=it.querySelector('[data-pcs]');const old=[...box.querySelectorAll('.pc-row')].map(r=>({momento:r.querySelector('[data-pm]').value,data:r.querySelector('[data-pd]').value}));
+  const pc=dividir(n);box.innerHTML=pc.map((p,k)=>pcRow({...(old[k]||{}),pct:p},k)).join('');
+  it.querySelectorAll('[data-act=pc-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))}
+function pcRenum(it){it.querySelectorAll('.pc-row').forEach((r,k)=>{r.querySelector('.pc-n').textContent=ordinal(k+1)});const n=it.querySelectorAll('.pc-row').length;it.querySelectorAll('[data-act=pc-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))}
+/* ao mudar um percentual, a última parcela completa os 100% */
+function pcAjusta(inp){const rows=[...inp.closest('[data-pcs]').querySelectorAll('.pc-row')];const k=rows.indexOf(inp.closest('.pc-row'));if(rows.length<2||k===rows.length-1)return;
+  const soma=rows.slice(0,-1).reduce((a,r)=>a+(num(r.querySelector('[data-pp]').value)||0),0);if(soma<=100)rows[rows.length-1].querySelector('[data-pp]').value=numBR(arred(100-soma))}
+/* data da fase do calendário com o mesmo nome (ex.: "Chumbinho" → início da fase) */
+function dataDoMomento(l,m){if(!l||!m)return null;const c=cicloDados(l);if(!c)return null;const sg=c.segs.find(x=>norm(x.fase)===norm(m));if(!sg)return null;return sg.estado==='agora'?today():sg.estado==='futura'?sg.ini:null}
+function momentosDe(l){const c=l?cicloDados(l):null;const ex=l?estadiosDe(l):[];return [...new Set([...MOM_GERAIS,...(c?c.segs.map(x=>x.fase):[]),...ex])]}
+/* linhas prontas de cada parcela (dose por parcela na mesma unidade escrita; quantidade = total × %) */
+function parcLinhas(i){const ps=Array.isArray(i.parcelas)?i.parcelas:[];if(!ps.length)return [];const d=num(i.dose);
+  return ps.map((x,n)=>{const p=ps.length===1?100:(+x.pct||0);return {n:ps.length===1?'Única':ordinal(n+1),momento:x.momento||'-',data:x.data||null,pct:p,
+    dose:d!=null?`${nfmt(arred(d*p/100))} ${i.unidade||''}`.trim():'-',qtd:i.erro||i.tot==null?'-':fmtQ(i.tot*p/100,i.u)}})}
+const parcResumo=ps=>!ps||!ps.length?'':ps.length===1?'Momento: '+(ps[0].momento||'sem momento')+(ps[0].data?' · '+fmtCurto(ps[0].data):''):`${ps.length} parcelas: `+ps.map(x=>`${x.momento||'?'} ${nfmt(+x.pct||0)}%`).join(', ');
+function parcErro(recs){for(const r of recs){if(!ADUB(r.tipo))continue;for(const i of r.itens||[]){const ps=i.parcelas;if(!ps||ps.length<2)continue;
+  const soma=ps.reduce((a,x)=>a+(+x.pct||0),0);if(Math.abs(soma-100)>0.01)return `As parcelas de ${i.produto} somam ${nfmt(soma)}%. Ajuste para 100%.`;
+  if(ps.some(x=>!x.momento))return `Diga o momento de cada parcela de ${i.produto}.`}}return null}
 function lerRec(root,pre){
   const g=s=>root.querySelector('#'+pre+s);
-  const itens=[...root.querySelectorAll('[data-items] .item')].map(it=>{const o={produto:it.querySelector('[data-ip]').value.trim(),dose:it.querySelector('[data-dose]').value.trim(),unidade:it.querySelector('[data-iu]').value};const pr=produtoDe(o);if(pr)o.produtoId=pr.id;return o}).filter(i=>i.produto);
+  const adub=ADUB(g('tipo').value);const itens=[...root.querySelectorAll('[data-items] .item')].map(it=>{const o={produto:it.querySelector('[data-ip]').value.trim(),dose:it.querySelector('[data-dose]').value.trim(),unidade:it.querySelector('[data-iu]').value};const pr=produtoDe(o);if(pr)o.produtoId=pr.id;const ps=adub?lerParcelas(it):null;if(ps)o.parcelas=ps;return o}).filter(i=>i.produto);
   return {tipo:g('tipo').value,lavouraId:g('lav').value||null,titulo:g('tit').value.trim(),data_prevista:g('prev').value||null,alvo:g('alvo').value.trim(),area_ha:num(g('area').value),volume_calda:num(g('calda').value),capacidade:num(g('cap').value),semente_kg_ha:num(g('sem').value),itens,obs:g('obs').value.trim()};
 }
+function parcSync(it,o,ctx,tipo,root){const b=it.querySelector('.pc-btn'),pz=it.querySelector('[data-parc]');if(!b||!pz)return;const on=ADUB(tipo);b.hidden=!on;if(!on){pz.hidden=true;return}
+  const dl=root.querySelector('[data-dlmom]');if(dl&&!dl.id)dl.id='dl-mom-'+(root.dataset.pre||'x')+'-'+Math.random().toString(36).slice(2,6);if(dl)it.querySelectorAll('[data-pm]').forEach(x=>x.setAttribute('list',dl.id));
+  const c=o.produto?calcItem(o,ctx):{};const rows=[...it.querySelectorAll('.pc-row')];
+  const ps=rows.map(r=>({momento:r.querySelector('[data-pm]').value.trim(),pct:rows.length===1?100:num(r.querySelector('[data-pp]').value),data:r.querySelector('[data-pd]').value}));
+  const ls=parcLinhas({...o,...c,parcelas:ps});
+  rows.forEach((r,k)=>{r.querySelector('.pc-pct').hidden=rows.length===1;const x=ls[k];const dm=!ps[k].data?dataDoMomento(ctx.l,ps[k].momento):null;
+    r.querySelector('[data-pc]').textContent=o.produto?[x.dose!=='-'?x.dose:null,x.qtd!=='-'?x.qtd+(ctx.area?' no total':''):null,dm?'fase começa '+fmtCurto(dm):null].filter(Boolean).join(' · '):''});
+  const soma=ps.reduce((a,x)=>a+(+x.pct||0),0),sm=it.querySelector('[data-psum]');
+  if(sm){sm.textContent=rows.length>1?(Math.abs(soma-100)<0.01?`Soma ${nfmt(soma)}% ✓`:`Soma ${nfmt(soma)}%: ${soma<100?'faltam '+nfmt(arred(100-soma)):'passou '+nfmt(arred(soma-100))}%`):rows.length===1?'Dose cheia de uma vez, no momento indicado.':'';sm.classList.toggle('err',rows.length>1&&Math.abs(soma-100)>=0.01)}
+  const lp=lerParcelas(it);b.querySelector('[data-plbl]').textContent=lp?parcResumo(lp):'Momento de aplicação / parcelamento';b.classList.toggle('tem',!!lp)}
 function recalcEditor(root){
   const pre=root.dataset.pre,pid=root.dataset.pid;if(!pre||!pid||!root.querySelector('#'+pre+'tipo'))return;
   const r={...lerRec(root,pre),produtorId:pid};const ctx=ctxRec(r);
   const its=[...root.querySelectorAll('[data-items] .item')];let tot=0,okV=0,n=0;const calcs=[];
   its.forEach(it=>{const o={produto:it.querySelector('[data-ip]').value.trim(),dose:it.querySelector('[data-dose]').value.trim(),unidade:it.querySelector('[data-iu]').value};const el=it.querySelector('[data-calc]');
+    parcSync(it,o,ctx,r.tipo,root);
     if(!o.produto){el.textContent='';return}n++;const c=calcItem(o,ctx);calcs.push({...o,...c});el.textContent=(c.prod?'':'fora do catálogo · ')+itemCalcTxt(c);el.classList.toggle('err',!!c.erro);if(c.valor!=null){tot+=c.valor;okV++}});
+  const dl=root.querySelector('[data-dlmom]');if(dl){const key=ctx.l?ctx.l.id:'-';if(dl.dataset.k!==key){dl.innerHTML=momentosDe(ctx.l).map(m=>`<option value="${esc(m)}"></option>`).join('');dl.dataset.k=key}}
   const sp=root.querySelector('[data-spray]');if(sp)sp.hidden=!ctx.spray;
   const tq=root.querySelector('[data-tq]');if(tq)tq.textContent=ctx.spray?(tanquesTxt(ctx)||'Com calda e capacidade, a dose pode ser dada por tanque (mL, L, g ou kg na lista de unidades).'):'';
   const uh=root.querySelector('[data-un-hint]');if(uh)uh.textContent=ctx.spray&&ctx.cap?` mL, L, g ou kg = por tanque de ${nfmt(ctx.cap)} L`:'';
@@ -2064,7 +2121,7 @@ async function salvarRelatorio(p){
   try{
     const data=$('#r-data').value||today(),tipo=$('#r-tipo').value,isVis=/visita|campo/i.test(tipo);
     const obs=isVis?lerObs($('#sec-lav')):[];
-    const recs=$$('#r-recs .rec-ed').map(b=>lerRec(b,b.dataset.pre)).filter(r=>r.itens.length||r.alvo||r.obs);const nn=await catalogarNovos(p,recs);
+    const recs=$$('#r-recs .rec-ed').map(b=>lerRec(b,b.dataset.pre)).filter(r=>r.itens.length||r.alvo||r.obs);{const e=parcErro(recs);if(e){toast(e);throw new Error('__parc')}}const nn=await catalogarNovos(p,recs);
     const now=new Date().toISOString();
     const fotos=[],fotoOps=[];
     if(S.relFotos.length&&S.assets){
@@ -2094,7 +2151,7 @@ async function salvarRelatorio(p){
     toast(`Relatório salvo. ${recs.length?plural(recs.length,'recomendação criada','recomendações criadas')+'. ':''}${prox&&$('#r-lemb').checked?'Próxima visita em '+fmtBR(prox)+'.':''}${novosTxt(nn)}`);
     $('#view').dataset.hold='';go('p-'+p.id+'--visitas');
     (function abrir(n){if(S.atend.some(x=>x.id===aref.id))enviarForm(aref.id);else if(n<8)setTimeout(()=>abrir(n+1),400)})(0);
-  }catch(e){btn.disabled=false;btn.textContent=lbl;toast(e&&e.code==='quota_exceeded'?'A base atingiu o limite de registros.':'Não foi possível salvar o relatório. Tente de novo.')}
+  }catch(e){btn.disabled=false;btn.textContent=lbl;if(e&&e.message==='__parc')return;toast(e&&e.code==='quota_exceeded'?'A base atingiu o limite de registros.':'Não foi possível salvar o relatório. Tente de novo.')}
 }
 
 /* ================= relatório para o produtor: texto e PDF ================= */
@@ -2108,6 +2165,11 @@ function recModelo(p,r,valores,o={}){
   if(cr.itens.length)its.push({tab:{cols:comTq?['Produto',`Tanque de ${nfmt(ctx.cap)} L`,'Por hectare']:['Produto','Dose'],w:comTq?[.56,.22,.22]:[.66,.34],al:comTq?['l','r','r']:['l','r'],
     rows:cr.itens.map((i,n)=>comTq?[`${n+1}. ${i.produto}`,cel[n].tq||'-',cel[n].ha]:[`${n+1}. ${i.produto}`,cel[n].ha]),
     wa:cr.itens.map((i,n)=>`• ${i.produto}: ${comTq&&cel[n].tq?`*${cel[n].tq}* (${cel[n].ha})`:cel[n].ha}`)}});
+  const comP=cr.itens.filter(i=>parcLinhas(i).length);
+  if(comP.length){its.push({sub:'Momento de aplicação e parcelamento'});
+    its.push({tab:{cols:['Produto','Parcela','Momento','Dose','Quantidade'],w:[.30,.12,.26,.16,.16],al:['l','l','l','r','r'],
+      rows:comP.flatMap(i=>parcLinhas(i).map((x,k)=>[k?'':i.produto,x.n+(x.pct<100?' ('+nfmt(x.pct)+'%)':''),x.momento+(x.data?' · '+fmtBR(x.data):''),x.dose,x.qtd])),
+      wa:comP.map(i=>`• ${i.produto}: `+parcLinhas(i).map(x=>`${x.n==='Única'?'':x.n+' '}${x.momento}${x.data?' ('+fmtCurto(x.data)+')':''}${x.pct<100?', '+nfmt(x.pct)+'%':''} = *${x.dose}*${x.qtd!=='-'?' ('+x.qtd+')':''}`).join('; '))}})}
   if(r.obs)its.push({p:'Obs.: '+r.obs});
   if(o.totais===true&&cr.itens.length)its.push(...totaisItens(cr.itens,valores));
   return its;
@@ -2160,7 +2222,7 @@ async function gerarPDF(m,fname,comFotos){
     y+=3.5};
   m.produtor.forEach((t,i)=>para(t,{size:i?10:12,bold:!i,gap:.8}));y+=2;
   m.secoes.forEach(s=>{ensure(16);y+=2;doc.setDrawColor(213,221,214);doc.line(Mg,y,W-Mg,y);y+=6;para(s.titulo.toUpperCase(),{size:9,bold:true,color:[86,101,94],gap:2});
-    s.itens.forEach(i=>{if(i.h){y+=4;para(i.h,{size:11.5,bold:true,gap:1.2})}else if(i.sub){para(i.sub,{size:10,bold:true,color:[38,72,38],gap:1.4})}else if(i.tab){tabela(i.tab)}else if(i.li){ensure(6);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(22,33,28);doc.text('-',Mg+1.5,y);para(i.li,{indent:5,gap:.9})}else if(i.kv)para(i.kv[0]+': '+i.kv[1],{gap:.9});else if(i.p)para(i.p,{gap:1.2})})});
+    s.itens.forEach(i=>{if(i.h){y+=4;para(i.h,{size:11.5,bold:true,gap:1.2})}else if(i.sub){y+=2.5;para(i.sub,{size:10,bold:true,color:[38,72,38],gap:1.4})}else if(i.tab){tabela(i.tab)}else if(i.li){ensure(6);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(22,33,28);doc.text('-',Mg+1.5,y);para(i.li,{indent:5,gap:.9})}else if(i.kv)para(i.kv[0]+': '+i.kv[1],{gap:.9});else if(i.p)para(i.p,{gap:1.2})})});
   if(comFotos&&m.fotos.length){ensure(20);y+=2;doc.setDrawColor(213,221,214);doc.line(Mg,y,W-Mg,y);y+=6;para('FOTOS',{size:9,bold:true,color:[86,101,94],gap:2});
     const cw=(W-2*Mg-6)/2;let col=0,rowH=0;
     for(const f of m.fotos){let im;try{im=await fotoData(f.id)}catch(e){continue}
@@ -2250,7 +2312,7 @@ function recForm(pid,r){
    ${ed?`<h3>Situação técnica</h3><label for="rf-st">Situação<select id="rf-st">${['Recomendada','Aplicada','Cancelada'].map(x=>`<option ${(r.status||'Recomendada')===x?'selected':''}>${x}</option>`).join('')}</select></label><label for="rf-apl">Data da aplicação<input type="date" id="rf-apl" value="${esc(r.data_aplicacao||'')}"></label>
    <h3>Situação comercial</h3>${vendaCampos(r)}`:''}
    <div class="acts"><button class="btn pri" type="submit">${ed?'Salvar':'Criar recomendação'}</button>${ed?`<button class="btn sm" type="button" data-act="orc" data-id="${esc(r.id)}">Orçamento</button><span style="flex:1"></span><button class="btn sm danger" type="button" data-act="rec-del" data-id="${esc(r.id)}">Excluir</button>`:''}</div>`,
-   async()=>{const d=lerRec($('#panel-f'),pre);if(!d.itens.length){toast('Informe pelo menos um produto.');return false}
+   async()=>{const d=lerRec($('#panel-f'),pre);if(!d.itens.length){toast('Informe pelo menos um produto.');return false}{const e=parcErro([d]);if(e){toast(e);return false}}
      if(!d.titulo)d.titulo=ed&&r.tipo===d.tipo&&r.lavouraId===d.lavouraId?r.titulo:tituloAuto(pid,d);
      const now=new Date().toISOString();const nn=await catalogarNovos(p,[d]);
      if(ed){d.status=$('#rf-st').value;d.data_aplicacao=$('#rf-apl').value||(d.status==='Aplicada'?today():null);Object.assign(d,lerVenda());await LDB.doc('recomendacoes/'+r.id).set(clean({...r,...d,updatedAt:now}))}
@@ -2793,6 +2855,12 @@ document.addEventListener('click',async ev=>{
     case 'recs-enviar':enviarRecsForm(pid);break;
     case 'pdf-recs':{const s2=recsSel();if(!s2.length){toast('Marque pelo menos uma recomendação.');break}const p=S.prods.get(pid);const v=$('#er-val').checked;t.disabled=true;await gerarPDF(modeloRecs(p,s2,v),`${v?'orcamento':'recomendacoes'}_${slug(p.nome)}_${today()}.pdf`,false);t.disabled=false;break}
     case 'orcs-enviados':{const s2=recsSel().filter(r=>stc(r)==='Em aberto');for(const r of s2)await LDB.doc('recomendacoes/'+r.id).update({status_comercial:'Orçamento enviado',data_venda:today()});toast(plural(s2.length,'recomendação marcada','recomendações marcadas')+' como orçamento enviado');t.hidden=true;break}
+    case 'parc':{const it=t.closest('.item'),pz=it.querySelector('[data-parc]');const ab=pz.hidden;pz.hidden=!ab;t.setAttribute('aria-expanded',ab);
+      if(ab&&!it.querySelector('.pc-row'))pcSet(it,1);if(ab){const m=it.querySelector('[data-pm]');if(m&&!m.value)setTimeout(()=>m.focus(),30)}const root=t.closest('[data-rec-root]');if(root)recalcEditor(root);break}
+    case 'pc-n':{const it=t.closest('.item');pcSet(it,+t.dataset.n);const root=t.closest('[data-rec-root]');if(root)recalcEditor(root);break}
+    case 'pc-del':{const it=t.closest('.item');t.closest('.pc-row').remove();const rows=[...it.querySelectorAll('.pc-row')];
+      if(rows.length){const pc=dividir(rows.length);rows.forEach((r,k)=>r.querySelector('[data-pp]').value=pc[k])}else{it.querySelector('[data-parc]').hidden=true;it.querySelector('.pc-btn').setAttribute('aria-expanded','false')}
+      pcRenum(it);const root=t.closest('[data-rec-root]');if(root)recalcEditor(root);break}
     case 'item-add':{const box=t.closest('.items').querySelector('[data-items]');box.insertAdjacentHTML('beforeend',itemRow());break}
     case 'item-del':{const box=t.closest('[data-items]');const root=box.closest('[data-rec-root]');if(box.children.length>1)t.closest('.item').remove();else t.closest('.item').querySelectorAll('input').forEach(i=>i.value='');if(root)recalcEditor(root);break}
     case 'rel-rec-add':addRelRec(S.prods.get(S.route.id));break;
@@ -2860,8 +2928,9 @@ document.addEventListener('click',async ev=>{
   }}catch(e){console.error(e);toast('Não foi possível concluir. Verifique se você tem permissão de edição.')}
 });
 function renderRelFotosRaw(p){const box=$('#r-fotos');if(!box)return;const lavs=lavouras(p);box.innerHTML=S.relFotos.map((f,i)=>`<div class="f"><img src="${f.url}" alt="Foto ${i+1}"><input type="text" placeholder="Legenda" value="${esc(f.legenda)}" data-fl="${i}" aria-label="Legenda da foto"><select data-fv="${i}" aria-label="Lavoura da foto"><option value="">Geral</option>${lavs.map(l=>`<option value="${esc(l.id)}" ${f.lavouraId===l.id?'selected':''}>${esc(lavNome(l))}</option>`).join('')}</select><button class="btn sm ghost danger" type="button" data-act="foto-del" data-i="${i}">Remover</button></div>`).join('')}
-document.addEventListener('input',ev=>{if(ev.target.id)syncChips(ev.target);if(ev.target.matches&&ev.target.matches('[data-dose]'))ev.target.dataset.nova='1';if(ev.target.closest('#pd-embs')||['pd-sq','pd-p'].includes(ev.target.id))simEmb();const lo=ev.target.closest('.lav-obs');if(lo)ocorCount(lo);const root=ev.target.closest('[data-rec-root]');if(!root)return;if(ev.target.matches('[data-ip]'))autoFill(ev.target);recalcEditor(root)});
-document.addEventListener('change',ev=>{const root=ev.target.closest('[data-rec-root]');if(!root)return;if(ev.target.matches('[data-ip]'))autoFill(ev.target);if(ev.target.matches('[data-iu]'))convUnidade(ev.target,root);recalcEditor(root)});
+document.addEventListener('input',ev=>{if(ev.target.id)syncChips(ev.target);if(ev.target.matches&&ev.target.matches('[data-dose]'))ev.target.dataset.nova='1';if(ev.target.closest('#pd-embs')||['pd-sq','pd-p'].includes(ev.target.id))simEmb();const lo=ev.target.closest('.lav-obs');if(lo)ocorCount(lo);const root=ev.target.closest('[data-rec-root]');if(!root)return;if(ev.target.matches('[data-ip]'))autoFill(ev.target);if(ev.target.matches('[data-pp]'))pcAjusta(ev.target);recalcEditor(root)});
+document.addEventListener('change',ev=>{const root=ev.target.closest('[data-rec-root]');if(!root)return;
+  if(ev.target.matches('[data-pm]')){const row=ev.target.closest('.pc-row'),d=row.querySelector('[data-pd]');if(!d.value){const ctx=ctxRec({...lerRec(root,root.dataset.pre),produtorId:root.dataset.pid});const dm=dataDoMomento(ctx.l,ev.target.value);if(dm)d.value=dm}}if(ev.target.matches('[data-ip]'))autoFill(ev.target);if(ev.target.matches('[data-iu]'))convUnidade(ev.target,root);recalcEditor(root)});
 $('#backdrop').addEventListener('click',closePanel);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)$('#lb').hidden=true;else if(!$('#panel').hidden)closePanel()}});
 
